@@ -36,9 +36,11 @@ pub enum SubCommand {
 pub struct AddArgs {
     /// TOC to be added
     #[usage(long)]
+    #[usage(value_hint = usage_rs::ValueHint::FilePath)]
     pub toc: PathBuf,
 
     /// Input PDF path
+    #[usage(value_hint = usage_rs::ValueHint::FilePath)]
     pub pdf: PathBuf,
 
     /// Output PDF path
@@ -59,6 +61,7 @@ pub struct AddArgs {
 #[derive(Debug, Args)]
 pub struct GetArgs {
     /// Input PDF path
+    #[usage(value_hint = usage_rs::ValueHint::FilePath)]
     pub pdf: PathBuf,
 
     /// ±count to pages of input/output TOC
@@ -75,6 +78,7 @@ pub struct GetArgs {
 #[derive(Debug, Args)]
 pub struct DeleteArgs {
     /// Input PDF path
+    #[usage(value_hint = usage_rs::ValueHint::FilePath)]
     pub pdf: PathBuf,
 
     /// Output PDF path
@@ -85,6 +89,7 @@ pub struct DeleteArgs {
 #[derive(Debug, Args)]
 pub struct CheckArgs {
     /// Input PDF path
+    #[usage(value_hint = usage_rs::ValueHint::FilePath)]
     pub pdf: PathBuf,
 }
 

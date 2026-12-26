@@ -1,6 +1,9 @@
 use std::num::NonZero;
 
-use pdf_oxide::{Destination, OutlineItem};
+use pdf_oxide::{
+    Destination, OutlineItem,
+    writer::{OutlineBuilder, OutlineItem as WriterOutlineItem},
+};
 
 use super::{PageOutbound, TocError};
 
@@ -14,25 +17,29 @@ pub struct UserOutline<'toc> {
     pub children: Vec<UserOutline<'toc>>,
 }
 
-impl From<Toc<UserOutline<'_>>> for Vec<OutlineItem> {
-    fn from(user: Toc<UserOutline>) -> Self {
-        user.0.iter().map(OutlineItem::from).collect()
+impl From<UserOutline<'_>> for WriterOutlineItem {
+    fn from(user: UserOutline<'_>) -> Self {
+        let mut item = WriterOutlineItem::new(user.title, user.page.get() - 1); // 1-based to 0-based
+        for child in user.children {
+            item.add_child(child.into());
+        }
+        item
     }
 }
 
-impl From<&UserOutline<'_>> for OutlineItem {
-    fn from(user: &UserOutline) -> Self {
-        Self {
-            title: user.title.into(),
-            dest: Some(Destination::PageIndex(user.page.get() - 1)),
-            children: user.children.iter().map(|item| item.into()).collect(),
+impl From<Toc<UserOutline<'_>>> for OutlineBuilder {
+    fn from(user: Toc<UserOutline<'_>>) -> Self {
+        let mut builder = OutlineBuilder::new();
+        for item in user.0 {
+            builder.add_item(item.into());
         }
+        builder
     }
 }
 
 impl Toc<UserOutline<'_>> {
     pub fn verify(&self) -> Result<(), TocError> {
-        fn verify_rec(outlines: &[UserOutline<'_>], pre_page: &mut usize) -> Result<(), TocError> {
+        fn verify_impl(outlines: &[UserOutline<'_>], pre_page: &mut usize) -> Result<(), TocError> {
             for outline in outlines {
                 if outline.page.get() < *pre_page {
                     return Err(TocError::new(outline.title, *pre_page));
@@ -41,18 +48,18 @@ impl Toc<UserOutline<'_>> {
                 *pre_page = outline.page.get();
 
                 if !outline.children.is_empty() {
-                    verify_rec(&outline.children, pre_page)?;
+                    verify_impl(&outline.children, pre_page)?;
                 }
             }
 
             Ok(())
         }
 
-        verify_rec(&self.0, &mut 0)
+        verify_impl(&self.0, &mut 0)
     }
 
     pub fn offset_pages(&mut self, count: isize) -> Result<(), PageOutbound> {
-        fn offset_pages_rec(
+        fn offset_pages_impl(
             outlines: &mut [UserOutline<'_>],
             count: isize,
         ) -> Result<(), PageOutbound> {
@@ -70,20 +77,20 @@ impl Toc<UserOutline<'_>> {
                 }
 
                 if !outline.children.is_empty() {
-                    offset_pages_rec(&mut outline.children, count)?;
+                    offset_pages_impl(&mut outline.children, count)?;
                 }
             }
 
             Ok(())
         }
 
-        offset_pages_rec(&mut self.0, count)
+        offset_pages_impl(&mut self.0, count)
     }
 }
 
 impl Toc<OutlineItem> {
     pub fn verify(&self) -> Result<(), TocError> {
-        fn verify_rec(outlines: &[OutlineItem], pre_page: &mut usize) -> Result<(), TocError> {
+        fn verify_impl(outlines: &[OutlineItem], pre_page: &mut usize) -> Result<(), TocError> {
             for outline in outlines {
                 let Some(Destination::PageIndex(page)) = outline.dest else {
                     return Err(TocError::new(&outline.title, *pre_page));
@@ -96,33 +103,33 @@ impl Toc<OutlineItem> {
                 *pre_page = page;
 
                 if !outline.children.is_empty() {
-                    verify_rec(&outline.children, pre_page)?;
+                    verify_impl(&outline.children, pre_page)?;
                 }
             }
 
             Ok(())
         }
 
-        verify_rec(&self.0, &mut 0)
+        verify_impl(&self.0, &mut 0)
     }
 
     pub fn offset_pages(&mut self, count: isize) {
-        fn offset_pages_rec(outlines: &mut [OutlineItem], count: isize) {
+        fn offset_pages_impl(outlines: &mut [OutlineItem], count: isize) {
             for outline in outlines {
                 if let Some(Destination::PageIndex(page)) = outline.dest {
                     let new_page = page as isize + count;
-                    // NOTE: mupdf-rs' page count from 0;
-                    // if offset goes outbound, set the page to `None`
+
+                    // NOTE: page count from 0; if offset goes outbound, set the page to `None`
                     outline.dest =
                         (new_page >= 0).then_some(Destination::PageIndex(new_page as usize));
                 }
 
                 if !outline.children.is_empty() {
-                    offset_pages_rec(&mut outline.children, count);
+                    offset_pages_impl(&mut outline.children, count);
                 }
             }
         }
 
-        offset_pages_rec(&mut self.0, count)
+        offset_pages_impl(&mut self.0, count)
     }
 }

@@ -12,10 +12,10 @@ license = "MIT"
 include = ["src/**/*", "Cargo.toml", "Cargo.lock", "LICENSE*", "README.md"]
 
 [dependencies]
-usage-rs = { version = "7.1", features = ["completions"] }
+usage-rs = { version = "7.7", features = ["completions"] }
 eros = "0.8"
 kdl = "6.7"
-pdf_oxide = "0.3.78"
+pdf_oxide = "0.3.82"
 
 [profile.release]
 lto = true

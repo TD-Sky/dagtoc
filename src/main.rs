@@ -22,7 +22,7 @@ fn main() -> ExitCode {
     match res {
         Ok(_) => ExitCode::SUCCESS,
         Err(e) => {
-            println!("dagtoc: {e}");
+            eprintln!("dagtoc: {e}");
             ExitCode::FAILURE
         }
     }

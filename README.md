@@ -15,22 +15,22 @@
 
 - Install via _cargo_:
 
-  ```bash
-  $ cargo install dagtoc
+  ```console
+  cargo install dagtoc
   ```
 
 ### Archlinux
 
 - Install from source code:
 
-  ```bash
-  $ paru -S dagtoc
+  ```console
+  paru -S dagtoc
   ```
 
 - Or install binary:
 
-  ```bash
-  $ paru -S dagtoc-bin
+  ```console
+  paru -S dagtoc-bin
   ```
 
 ## Usage
@@ -62,8 +62,8 @@ You can nest them certainly! See [Makefile.kdl](./demo/Makefile.kdl) for a real 
 
 ### Add TOC
 
-```bash
-$ dagtoc add Makefile-NOTOC.pdf --toc Makefile.kdl -o Makefile.pdf
+```console
+dagtoc add Makefile-NOTOC.pdf --toc Makefile.kdl -o Makefile.pdf
 ```
 
 Additionally, you can use `-x` to specify the page number offset (+/-) for added TOC.
@@ -72,14 +72,14 @@ It would help you amend the TOC whose page numbers are all offset by the same co
 
 ### Delete TOC
 
-```bash
-$ dagtoc delete Makefile.pdf -o Makefile-NOTOC.pdf
+```console
+dagtoc delete Makefile.pdf -o Makefile-NOTOC.pdf
 ```
 
 ### Get TOC
 
-```bash
-$ dagtoc get Makefile.pdf > Makefile.kdl
+```console
+dagtoc get Makefile.pdf > Makefile.kdl
 ```
 
 Additionally, you can use `-x` to specify the page number offset (+/-) for got TOC.
@@ -88,8 +88,8 @@ It would help you amend the TOC of pdf whose page numbers are all offset by the 
 
 ### Check TOC
 
-```bash
-$ dagtoc check Makefile.pdf
+```console
+dagtoc check Makefile.pdf
 ```
 
 Checking the page numbers are increasing and not empty in the pdf.

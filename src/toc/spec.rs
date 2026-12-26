@@ -1,6 +1,6 @@
 use std::num::NonZero;
 
-use eros::bail;
+use eros::ensure;
 use kdl::{KdlDocument, KdlNode, KdlValue};
 use pdf_oxide::{Destination, OutlineItem};
 
@@ -61,16 +61,15 @@ impl<'kdl> TryFrom<&'kdl KdlNode> for UserOutline<'kdl> {
             .get(0)
             .and_then(KdlValue::as_string)
             .ok_or_else(|| KdlNodeError::new(node))?;
+
         let page = node
             .get(1)
             .and_then(KdlValue::as_integer)
             .ok_or_else(|| KdlNodeError::new(node))?;
-        let page = if page > 0 {
-            unsafe { NonZero::new_unchecked(page as usize) }
-        } else {
-            bail!("`{}` is not a valid page number", page);
-        };
-        let down = node
+        ensure!(page > 0, "`{}` is not a valid page number", page);
+        let page = unsafe { NonZero::new_unchecked(page as usize) };
+
+        let children = node
             .children()
             .map(kdl_doc_try_into_outlines)
             .transpose()?
@@ -79,7 +78,7 @@ impl<'kdl> TryFrom<&'kdl KdlNode> for UserOutline<'kdl> {
         Ok(UserOutline {
             title,
             page,
-            children: down,
+            children,
         })
     }
 }
@@ -109,9 +108,5 @@ mod error {
         }
     }
 
-    impl std::error::Error for KdlNodeError {
-        fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
-            None
-        }
-    }
+    impl std::error::Error for KdlNodeError {}
 }

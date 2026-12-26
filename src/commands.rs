@@ -1,10 +1,7 @@
 use std::fs;
 
 use kdl::KdlDocument;
-use pdf_oxide::{
-    OutlineItem, PdfDocument,
-    editor::{DocumentEditor, EditableDocument},
-};
+use pdf_oxide::{PdfDocument, editor::DocumentEditor};
 
 use crate::{
     cli::{AddArgs, CheckArgs, DeleteArgs, GetArgs},
@@ -13,7 +10,7 @@ use crate::{
 
 pub fn delete(DeleteArgs { pdf, output }: &DeleteArgs) -> eros::Result<()> {
     let mut pdf = DocumentEditor::open(pdf)?;
-    // pdf.delete_outlines()?;
+    pdf.clear_outline();
     pdf.save(output)?;
     Ok(())
 }
@@ -50,10 +47,10 @@ pub fn add(
         toc.offset_pages(*offset)?;
     }
 
-    let toc: Vec<OutlineItem> = toc.into();
+    let outline = toc.into();
 
     let mut pdf = DocumentEditor::open(pdf)?;
-    // pdf.set_outlines(&toc)?;
+    pdf.set_outline(outline);
     pdf.save(output)?;
 
     Ok(())
